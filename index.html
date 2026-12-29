@@ -484,5 +484,23 @@ const nt=btn('🔔 تنبيه الأذكار والصلاة (التطبيق مغ
   Android.schedule(list.join(';'));nt.textContent='تم تفعيل التنبيهات لمدة 7 أيام'}catch{nt.textContent='تعذر جلب المواقيت'}});c.append(nt);
 document.querySelectorAll('small').forEach(s=>{if(s.textContent.startsWith('الإصدار'))s.textContent='الإصدار 11'});}
 </script>
+<script>
+{const s5=document.getElementById('s5'),d=document.createElement('details'),c=el('div','','card');d.append(el('summary','🕘 آخر مكان والنسخ القديمة'),c);s5.append(d);
+const btn=(t,f)=>{const b=el('button',t);b.style.cssText='width:100%;margin-bottom:8px';b.onclick=f;return b};
+const put=()=>{if(!PREFS.remember)return;const s=document.querySelector('section.on');if(s){PREFS.place={s:s.id,y:Math.round(scrollY)};save('prefs',PREFS)}};
+const rb=btn('',()=>{PREFS.remember=!PREFS.remember;save('prefs',PREFS);label();put()}),label=()=>rb.textContent='تذكر آخر مكان: '+(PREFS.remember?'يعمل':'متوقف');label();c.append(rb);
+const saved=PREFS.remember&&PREFS.place;let ready=!saved,t;
+const later=()=>{if(!ready)return;clearTimeout(t);t=setTimeout(put,300)};
+if(saved)setTimeout(()=>{document.querySelector('nav button[data-t="'+saved.s+'"]')?.click();setTimeout(()=>{scrollTo(0,saved.y);ready=true},900)},300);
+addEventListener('scroll',later);document.querySelectorAll('section').forEach(s=>new MutationObserver(later).observe(s,{attributes:true,attributeFilter:['class']}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ready)put()});
+c.append(el('h2','النسخ السابقة'));
+if(!window.Android?.versions)c.append(el('p','تحتاج هذه الميزة إلى تثبيت النسخة 12.'));else{
+ const l=Android.versions().split(',').filter(Boolean);
+ if(!l.length)c.append(el('p','لا توجد نسخ سابقة بعد. تُحفظ نسخة عند كل تحديث جديد.'));
+ l.forEach((ms,i)=>c.append(btn('استرجاع ما قبل تحديث '+new Date(+ms).toLocaleString('ar-EG'),()=>Android.restore(i))));
+ c.append(btn('العودة إلى أحدث نسخة',()=>Android.update()))}
+document.querySelectorAll('small').forEach(s=>{if(s.textContent.startsWith('الإصدار'))s.textContent='الإصدار 12'});}
+</script>
 </body>
 </html>
