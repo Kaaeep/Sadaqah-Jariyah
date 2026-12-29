@@ -413,5 +413,76 @@ const group=(name,keys,open)=>{const d=document.createElement('details');d.open=
 group('🔄 التحديث',['تحديث'],true);group('🎨 المظهر',['المظهر','الخلفية']);group('🕌 العبادة',['ختمة','مواقيت','أسماء']);group('🔧 الخيارات',['خيارات']);
 if(location.protocol==='file:'){const w=el('div','تعرض الآن النسخة الداخلية، لذلك لا تظهر ملفاتك الصوتية. تأكد من الإنترنت وتفعيل GitHub Pages ثم اضغط تحديث التطبيق.','card');document.querySelector('header').after(w)}}
 </script>
+<style>
+nav{grid-template-columns:repeat(6,1fr)}section.on{animation:in .3s}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.tiles button{border-radius:20px;padding:22px 6px;font-size:1.05rem}.tiles span{display:block;font-size:2.2rem}
+#mini{position:fixed;inset-inline:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:6px 10px}
+#mini[hidden],#zk[hidden]{display:none}#mini b{flex:1}
+#top{position:fixed;right:10px;bottom:150px;z-index:6}
+#zk{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:20px;gap:12px;text-align:center;overflow:auto}#zk p{margin:auto 0}
+#duas .dua{font-size:var(--dua,1.3rem)}#verses{font-size:var(--qf,1.6rem)}
+</style>
+<script>
+{const main=document.querySelector('main'),nav=document.querySelector('nav');
+const btn=(t,f,c)=>{const b=el('button',t,c);b.onclick=f;return b};
+const buzz=p=>PREFS.novib||navigator.vibrate?.(p),keep=(k,v)=>{PREFS[k]=v;save('prefs',PREFS)};
+// التنقل وزر الرجوع
+const s0=el('section','');s0.id='s0';main.querySelector('#s1').before(s0);
+let now='s0',hist=[];
+function show(id,back){if(!back&&id!==now)hist.push(now);now=id;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));[...nav.children].forEach(b=>b.setAttribute('aria-current',b.dataset.t===id));scrollTo({top:0,behavior:'smooth'});if(id==='s2'&&!$('verses').textContent)showSura()}
+const hb=el('button','');hb.dataset.t='s0';hb.append(el('span','🏠'),'الرئيسية');nav.prepend(hb);[...nav.children].forEach(b=>b.onclick=()=>show(b.dataset.t));
+window.goBack=()=>{if(!$('zk').hidden){$('zk').hidden=true;return true}if(!hist.length)return false;show(hist.pop(),true);return true};
+const tiles=el('div','','tiles');s0.append(tiles);
+const tile=(i,t,f)=>{const b=btn(t,f);b.prepend(el('span',i));tiles.append(b)};
+const at=(sec,sel)=>()=>{show(sec);setTimeout(()=>document.querySelector(sel)?.scrollIntoView({behavior:'smooth'}),100)};
+tile('🤲','الأدعية',at('s1','#duas'));tile('📿','السبحة',at('s1','#bead'));tile('🎧','الرقية والأذكار',at('s1','#audios'));tile('📖','المصحف',()=>show('s2'));
+show('s0',true);
+const top=btn('⬆️',()=>scrollTo({top:0,behavior:'smooth'}));top.id='top';top.hidden=true;document.body.append(top);addEventListener('scroll',()=>top.hidden=scrollY<600);
+// شاشة الذكر الواحد
+const zk=el('div','');zk.id='zk';zk.hidden=true;document.body.append(zk);
+function reader(name){const l=groups[name];let i=0,k=0;const h=el('b',''),p=el('p','','dua'),b=btn('',()=>{k++;buzz(20);if(k>=(l[i][1]||1)){k=0;i++;buzz(150)}draw()},'primary');b.style.padding='22px';
+ const draw=()=>{if(i>=l.length){p.textContent='تم بحمد الله';b.hidden=true;return}h.textContent=name+' '+(i+1)+' من '+l.length;p.textContent=l[i][0];b.textContent='اضغط: '+k+' من '+(l[i][1]||1)};
+ zk.replaceChildren(btn('إغلاق',()=>zk.hidden=true),h,p,b);zk.hidden=false;draw()}
+tile('☀️','أذكار الصباح',()=>reader('أذكار الصباح'));tile('🌙','أذكار المساء',()=>reader('أذكار المساء'));
+// هدف السبحة والإجمالي
+const tg=document.createElement('select'),tot=el('p','');[33,100,1000,'رقم آخر'].forEach(v=>tg.add(new Option('الهدف: '+v,v)));
+const goal=()=>PREFS.goal||33;if(![33,100,1000].includes(goal()))tg.add(new Option('الهدف: '+goal(),goal()));tg.value=goal();
+tg.onchange=()=>{let v=tg.value;if(v==='رقم آخر'){const i=document.createElement('input');i.type='number';i.min=1;i.placeholder='اكتب الهدف';tg.after(i);i.onchange=()=>{keep('goal',Math.max(1,+i.value||33));tg.add(new Option('الهدف: '+goal(),goal()));tg.value=goal();i.remove()}}else keep('goal',+v)};
+const total=()=>tot.textContent='إجمالي تسبيحاتك: '+(PREFS.total||0);total();$('reset').after(tg,tot);
+$('bead').onclick=()=>{const k=$('dhikr').value;counts[k]=(counts[k]||0)+1;save('counts',counts);keep('total',(PREFS.total||0)+1);draw();total();buzz(counts[k]%goal()?15:[200,100,200])};
+// المفضلة
+const favs=()=>PREFS.favs||[],fl=el('div','');
+const flip=t=>{keep('favs',favs().includes(t)?favs().filter(x=>x!==t):[...favs(),t]);renderF();stars()};
+function renderF(){fl.replaceChildren(el('h2','⭐ المفضلة'),...favs().map(t=>{const c=el('div','','card');c.append(el('p',t,'dua'),btn('إزالة',()=>flip(t)));return c}));fl.hidden=!favs().length}
+function stars(){$('duas').querySelectorAll('.card').forEach(c=>{const t=c.querySelector('.dua').textContent;let b=c.querySelector('.star');if(!b){b=btn('',()=>flip(t),'star');c.append(b)}const v=favs().includes(t)?'★ في المفضلة':'☆ أضف للمفضلة';if(b.textContent!==v)b.textContent=v})}
+new MutationObserver(stars).observe($('duas'),{childList:true});stars();s0.append(fl);renderF();
+const sf=el('div','','chips'),pick=n=>{$('sura').value=n;$('sura').onchange();show('s2')};
+const rs=()=>sf.replaceChildren(btn('⭐ أضف السورة الحالية',()=>{const n=$('sura').value,f=PREFS.sf||[];keep('sf',f.includes(n)?f.filter(x=>x!==n):[...f,n]);rs()}),...(PREFS.sf||[]).map(n=>btn($('sura').options[n-1].text,()=>pick(n))));
+$('find').before(sf);rs();setTimeout(rs,3000);
+// آخر صفحة تلقائياً
+if(PREFS.last)go(PREFS.last);new MutationObserver(()=>keep('last',pg)).observe($('pimg'),{attributes:true,attributeFilter:['src']});
+// المشغل المصغر
+const mini=el('div',''),mt=el('b','');mini.id='mini';mini.hidden=true;let cur;
+const pb=btn('⏸',()=>cur.paused?cur.play():cur.pause());mini.append(mt,pb,btn('✖',()=>{cur.pause();mini.hidden=true}));document.body.append(mini);
+const label=a=>({'ruqya.mp3':'الرقية الشرعية','sabah.mp3':'أذكار الصباح','masaa.mp3':'أذكار المساء'})[a.dataset.f]||(a.id==='player'?$('sura').selectedOptions[0].text:'إذاعة القرآن الكريم');
+document.addEventListener('play',e=>{cur=e.target;mt.textContent=label(cur);pb.textContent='⏸';mini.hidden=false},true);document.addEventListener('pause',e=>{if(e.target===cur)pb.textContent='▶'},true);
+// إعدادات ومؤقت وحفظ الصوت
+const d=document.createElement('details'),c=el('div','','card');d.append(el('summary','⚙️ القراءة والصوت والتنبيهات'),c);$('s5').append(d);
+const range=(t,key,css,def)=>{const i=document.createElement('input');i.type='range';i.min=1;i.max=2.6;i.step=.1;i.value=PREFS[key]||def;const set=()=>document.documentElement.style.setProperty(css,i.value+'rem');i.oninput=()=>{keep(key,i.value);set()};set();c.append(el('p',t),i)};
+range('خط الأدعية','fd','--dua',1.3);range('خط المصحف النصي','fq','--qf',1.6);
+const vib=btn('',()=>{keep('novib',!PREFS.novib);vt()});const vt=()=>vib.textContent='الاهتزاز: '+(PREFS.novib?'متوقف':'يعمل');vt();c.append(vib);
+let tm;const sl=document.createElement('select');[0,15,30,60].forEach(m=>sl.add(new Option(m?'إيقاف الصوت بعد '+m+' دقيقة':'مؤقت النوم: متوقف',m)));sl.onchange=()=>{clearTimeout(tm);if(+sl.value)tm=setTimeout(()=>document.querySelectorAll('audio').forEach(a=>a.pause()),sl.value*6e4)};c.append(sl);
+const db=new Promise((ok,no)=>{const q=indexedDB.open('off',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=no});
+const get=async k=>{const q=(await db).transaction('f').objectStore('f').get(k);return new Promise(ok=>q.onsuccess=()=>ok(q.result))};
+document.querySelectorAll('#audios audio').forEach(a=>{const f=a.getAttribute('src');a.dataset.f=f;const url=new URL(f,document.baseURI).href,use=x=>a.src=URL.createObjectURL(x);
+ get(f).then(x=>x&&use(x));const b=btn('⬇️ حفظ للاستماع بدون إنترنت',async()=>{b.textContent='جارٍ التنزيل…';try{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw 0;const x=await r.blob();(await db).transaction('f','readwrite').objectStore('f').put(x,f);use(x);b.textContent='تم الحفظ (اضغط لتحديثه)'}catch{b.textContent='تعذر الحفظ، حاول مرة أخرى'}});a.after(b)});
+// تنبيهات والتطبيق مغلق
+const nt=btn('🔔 تنبيه الأذكار والصلاة (التطبيق مغلق)',async()=>{if(!window.Android?.schedule){nt.textContent='يحتاج إلى تثبيت النسخة 10';return}
+ try{const list=[];for(let n=0;n<7;n++){const day=new Date(Date.now()+n*864e5),ds=[day.getDate(),day.getMonth()+1,day.getFullYear()].join('-');
+  const t=(await(await fetch('https://api.aladhan.com/v1/timingsByCity/'+ds+'?city=Cairo&country=Egypt&method=5')).json()).data.timings;
+  [['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء'],['Sunrise','أذكار الصباح'],['Sunset','أذكار المساء']].forEach(([k,x])=>{const[h,m]=t[k].split(':');const w=new Date(day);w.setHours(+h,+m,0,0);if(w>Date.now())list.push(w.getTime()+'|'+x)})}
+  Android.schedule(list.join(';'));nt.textContent='تم تفعيل التنبيهات لمدة 7 أيام'}catch{nt.textContent='تعذر جلب المواقيت'}});c.append(nt);
+document.querySelectorAll('small').forEach(s=>{if(s.textContent.startsWith('الإصدار'))s.textContent='الإصدار 10'});}
+</script>
 </body>
 </html>
