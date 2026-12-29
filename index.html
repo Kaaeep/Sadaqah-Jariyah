@@ -385,7 +385,7 @@ apply(PREFS.mode||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'li
 b.onclick=()=>{window.plainBg?.();PREFS.mode=document.documentElement.dataset.mode==='dark'?'light':'dark';save('prefs',PREFS);apply(PREFS.mode)};}
 </script>
 <script>
-{const HOME='https://kaaeep.github.io/-/',c=el('div','','card'),b=el('button','🔄 تحديث التطبيق','primary'),m=el('p','');b.style.width='100%';c.append(b,m);$('s5').prepend(c);
+{const HOME='https://kaaeep.github.io/Sadaqah-Jariyah/',c=el('div','','card'),b=el('button','🔄 تحديث التطبيق','primary'),m=el('p','');b.style.width='100%';c.append(b,m);$('s5').prepend(c);
 b.onclick=async()=>{m.textContent='جارٍ البحث عن تحديثات…';try{const r=await fetch(HOME+'index.html?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw r.status;
  if(window.caches)for(const k of await caches.keys())await caches.delete(k);location.replace(HOME+'?t='+Date.now())}
  catch(e){m.textContent=e===404?'الصفحة غير منشورة: فعّل GitHub Pages في المستودع.':'تعذر التحديث، تأكد من الإنترنت.'}}}
@@ -405,9 +405,9 @@ const nc=card('✨ أسماء الله الحسنى'),g=el('div','','names');nam
 const o=card('🔧 خيارات');
 const toggle=(label,fn)=>{const b=el('button',label);b.style.cssText='width:100%;margin-bottom:8px';b.onclick=()=>fn(b);o.append(b)};
 let lock;toggle('إبقاء الشاشة مضاءة',async b=>{try{if(lock){await lock.release();lock=null;b.classList.remove('primary')}else{lock=await navigator.wakeLock.request('screen');b.classList.add('primary')}}catch{b.textContent='غير مدعوم على هذا الجهاز'}});
-toggle('مشاركة رابط التطبيق',b=>copy('https://kaaeep.github.io/-/',b));
+toggle('مشاركة رابط التطبيق',b=>copy('https://kaaeep.github.io/Sadaqah-Jariyah/',b));
 toggle('إعادة ضبط المظهر',()=>{['mode','theme','shape','icon','size','bg'].forEach(k=>delete PREFS[k]);save('prefs',PREFS);location.reload()});
-o.append(el('small','الإصدار 7'));
+o.append(el('small','الإصدار 8'));
 const cards=[...s5.querySelectorAll(':scope > .card')],title=c=>c.querySelector('h2')?.textContent||'';
 const group=(name,keys,open)=>{const d=document.createElement('details');d.open=!!open;d.append(el('summary',name),...cards.filter(c=>keys.some(k=>title(c).includes(k))||(!title(c)&&keys.includes('تحديث'))));s5.append(d)};
 group('🔄 التحديث',['تحديث'],true);group('🎨 المظهر',['المظهر','الخلفية']);group('🕌 العبادة',['ختمة','مواقيت','أسماء']);group('🔧 الخيارات',['خيارات']);
