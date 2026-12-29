@@ -1,4 +1,4 @@
-const C='m1';
+const C='m7';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon-192.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 // الشبكة أولاً حتى تظهر تحديثات GitHub
