@@ -429,14 +429,14 @@ const buzz=p=>PREFS.novib||navigator.vibrate?.(p),keep=(k,v)=>{PREFS[k]=v;save('
 // التنقل وزر الرجوع
 const s0=el('section','');s0.id='s0';main.querySelector('#s1').before(s0);
 let now='s0',hist=[];
-function show(id,back){if(!back&&id!==now)hist.push(now);now=id;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));[...nav.children].forEach(b=>b.setAttribute('aria-current',b.dataset.t===id));scrollTo({top:0,behavior:'smooth'});if(id==='s2'&&!$('verses').textContent)showSura()}
-const hb=el('button','');hb.dataset.t='s0';hb.append(el('span','🏠'),'الرئيسية');nav.prepend(hb);[...nav.children].forEach(b=>b.onclick=()=>show(b.dataset.t));
-window.goBack=()=>{if(!$('zk').hidden){$('zk').hidden=true;return true}if(!hist.length)return false;show(hist.pop(),true);return true};
+function openSec(id,back){if(!back&&id!==now)hist.push(now);now=id;document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));[...nav.children].forEach(b=>b.setAttribute('aria-current',b.dataset.t===id));scrollTo({top:0,behavior:'smooth'});if(id==='s2'&&!$('verses').textContent)showSura()}
+const hb=el('button','');hb.dataset.t='s0';hb.append(el('span','🏠'),'الرئيسية');nav.prepend(hb);[...nav.children].forEach(b=>b.onclick=()=>openSec(b.dataset.t));
+window.goBack=()=>{if(!$('zk').hidden){$('zk').hidden=true;return true}if(!hist.length)return false;openSec(hist.pop(),true);return true};
 const tiles=el('div','','tiles');s0.append(tiles);
 const tile=(i,t,f)=>{const b=btn(t,f);b.prepend(el('span',i));tiles.append(b)};
-const at=(sec,sel)=>()=>{show(sec);setTimeout(()=>document.querySelector(sel)?.scrollIntoView({behavior:'smooth'}),100)};
-tile('🤲','الأدعية',at('s1','#duas'));tile('📿','السبحة',at('s1','#bead'));tile('🎧','الرقية والأذكار',at('s1','#audios'));tile('📖','المصحف',()=>show('s2'));
-show('s0',true);
+const at=(sec,sel)=>()=>{openSec(sec);setTimeout(()=>document.querySelector(sel)?.scrollIntoView({behavior:'smooth'}),100)};
+tile('🤲','الأدعية',at('s1','#duas'));tile('📿','السبحة',at('s1','#bead'));tile('🎧','الرقية والأذكار',at('s1','#audios'));tile('📖','المصحف',()=>openSec('s2'));
+openSec('s0',true);
 const top=btn('⬆️',()=>scrollTo({top:0,behavior:'smooth'}));top.id='top';top.hidden=true;document.body.append(top);addEventListener('scroll',()=>top.hidden=scrollY<600);
 // شاشة الذكر الواحد
 const zk=el('div','');zk.id='zk';zk.hidden=true;document.body.append(zk);
@@ -456,7 +456,7 @@ const flip=t=>{keep('favs',favs().includes(t)?favs().filter(x=>x!==t):[...favs()
 function renderF(){fl.replaceChildren(el('h2','⭐ المفضلة'),...favs().map(t=>{const c=el('div','','card');c.append(el('p',t,'dua'),btn('إزالة',()=>flip(t)));return c}));fl.hidden=!favs().length}
 function stars(){$('duas').querySelectorAll('.card').forEach(c=>{const t=c.querySelector('.dua').textContent;let b=c.querySelector('.star');if(!b){b=btn('',()=>flip(t),'star');c.append(b)}const v=favs().includes(t)?'★ في المفضلة':'☆ أضف للمفضلة';if(b.textContent!==v)b.textContent=v})}
 new MutationObserver(stars).observe($('duas'),{childList:true});stars();s0.append(fl);renderF();
-const sf=el('div','','chips'),pick=n=>{$('sura').value=n;$('sura').onchange();show('s2')};
+const sf=el('div','','chips'),pick=n=>{$('sura').value=n;$('sura').onchange();openSec('s2')};
 const rs=()=>sf.replaceChildren(btn('⭐ أضف السورة الحالية',()=>{const n=$('sura').value,f=PREFS.sf||[];keep('sf',f.includes(n)?f.filter(x=>x!==n):[...f,n]);rs()}),...(PREFS.sf||[]).map(n=>btn($('sura').options[n-1].text,()=>pick(n))));
 $('find').before(sf);rs();setTimeout(rs,3000);
 // آخر صفحة تلقائياً
@@ -482,7 +482,7 @@ const nt=btn('🔔 تنبيه الأذكار والصلاة (التطبيق مغ
   const t=(await(await fetch('https://api.aladhan.com/v1/timingsByCity/'+ds+'?city=Cairo&country=Egypt&method=5')).json()).data.timings;
   [['Fajr','الفجر'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء'],['Sunrise','أذكار الصباح'],['Sunset','أذكار المساء']].forEach(([k,x])=>{const[h,m]=t[k].split(':');const w=new Date(day);w.setHours(+h,+m,0,0);if(w>Date.now())list.push(w.getTime()+'|'+x)})}
   Android.schedule(list.join(';'));nt.textContent='تم تفعيل التنبيهات لمدة 7 أيام'}catch{nt.textContent='تعذر جلب المواقيت'}});c.append(nt);
-document.querySelectorAll('small').forEach(s=>{if(s.textContent.startsWith('الإصدار'))s.textContent='الإصدار 10'});}
+document.querySelectorAll('small').forEach(s=>{if(s.textContent.startsWith('الإصدار'))s.textContent='الإصدار 11'});}
 </script>
 </body>
 </html>
